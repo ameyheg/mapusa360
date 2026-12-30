@@ -1,0 +1,171 @@
+{
+  "name": "Mapusa Alive",
+  "total_files": 41,
+  "total_mb": 14.07,
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 2913
+    },
+    {
+      "path": "app.js",
+      "bytes": 16791
+    },
+    {
+      "path": "audio.js",
+      "bytes": 6546
+    },
+    {
+      "path": "index.html",
+      "bytes": 23863
+    },
+    {
+      "path": "residents.js",
+      "bytes": 10662
+    },
+    {
+      "path": "stories.js",
+      "bytes": 11056
+    },
+    {
+      "path": "style.css",
+      "bytes": 23965
+    },
+    {
+      "path": "assets/head-asset.txt",
+      "bytes": 110226
+    },
+    {
+      "path": "assets/orbit.js",
+      "bytes": 31595
+    },
+    {
+      "path": "assets/three.js",
+      "bytes": 675320
+    },
+    {
+      "path": "assets/audio/ambience.txt",
+      "bytes": 243772
+    },
+    {
+      "path": "assets/audio/carnival.txt",
+      "bytes": 854140
+    },
+    {
+      "path": "assets/audio/christmas.txt",
+      "bytes": 870088
+    },
+    {
+      "path": "assets/audio/crowd.txt",
+      "bytes": 214076
+    },
+    {
+      "path": "assets/audio/ganesh.txt",
+      "bytes": 776700
+    },
+    {
+      "path": "assets/audio/lanterns.txt",
+      "bytes": 686460
+    },
+    {
+      "path": "assets/audio/local-bells.txt",
+      "bytes": 224764
+    },
+    {
+      "path": "assets/audio/local-scooter.txt",
+      "bytes": 75580
+    },
+    {
+      "path": "assets/audio/local-shops.txt",
+      "bytes": 178172
+    },
+    {
+      "path": "assets/audio/narkasur.txt",
+      "bytes": 665916
+    },
+    {
+      "path": "assets/audio/rain.txt",
+      "bytes": 243772
+    },
+    {
+      "path": "assets/audio/shigmo.txt",
+      "bytes": 675900
+    },
+    {
+      "path": "assets/sculptures/carnival.txt",
+      "bytes": 89560
+    },
+    {
+      "path": "assets/sculptures/gods.txt",
+      "bytes": 2170628
+    },
+    {
+      "path": "assets/sculptures/narkasur.txt",
+      "bytes": 2306396
+    },
+    {
+      "path": "assets/sculptures/sea.txt",
+      "bytes": 678552
+    },
+    {
+      "path": "assets/sculptures/sets.txt",
+      "bytes": 447936
+    },
+    {
+      "path": "assets/sculptures/shigmo.txt",
+      "bytes": 1411912
+    },
+    {
+      "path": "scene/buildings.js",
+      "bytes": 68436
+    },
+    {
+      "path": "scene/festivals.js",
+      "bytes": 36836
+    },
+    {
+      "path": "scene/mapusa-data.js",
+      "bytes": 8675
+    },
+    {
+      "path": "scene/margao-art.js",
+      "bytes": 124346
+    },
+    {
+      "path": "scene/margao-trees.js",
+      "bytes": 7795
+    },
+    {
+      "path": "scene/margao-vehicles.js",
+      "bytes": 38914
+    },
+    {
+      "path": "scene/people.js",
+      "bytes": 4173
+    },
+    {
+      "path": "scene/sculptures.js",
+      "bytes": 4320
+    },
+    {
+      "path": "scene/sky.js",
+      "bytes": 6318
+    },
+    {
+      "path": "scene/textures.js",
+      "bytes": 16746
+    },
+    {
+      "path": "scene/vehicles.js",
+      "bytes": 6622
+    },
+    {
+      "path": "scene/world.js",
+      "bytes": 18252
+    },
+    {
+      "path": "tools/build-offline.py",
+      "bytes": 869
+    }
+  ]
+}

@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Explore Mapusa Municipal Market, Gandhi Chowk, Milagres Church, and Maruti Temple in interactive 3D—complete with Friday Market, Milagres Feast, Bodgeshwar Zatra, Carnival, Shigmo, and Narkasur parades.">
+<meta name="theme-color" content="#121b22">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mapusa Alive · Explore the heart of Mapusa">
+<meta property="og:description" content="Walk through the 1960 Municipal Market arches, ride a scooter around Gandhi Chowk, and watch Milagres Feast, Bodgeshwar Zatra, Carnival, and Shigmo transform the same streets.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2318232c'/%3E%3Cpath d='M10 54V28Q10 10 32 10t22 18v26' fill='none' stroke='%23f0b963' stroke-width='5'/%3E%3Cpath d='M22 54V36q0-10 10-10t10 10v18' fill='none' stroke='%23d46a47' stroke-width='4.5'/%3E%3Ccircle cx='32' cy='18' r='3' fill='%23f0b963'/%3E%3C/svg%3E">
+<title>Mapusa Alive · Explore the heart of Mapusa</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="mast" id="mast">
+  <a class="brand" href="./" id="brand-home" aria-label="Mapusa Alive home">
+    <span class="monogram" aria-hidden="true">M</span>
+    <span>Mapusa <b>Alive</b><small>MAPSA · BARDEZ · GOA</small></span>
+  </a>
+  <nav aria-label="Site">
+    <button type="button" class="quiet" id="btn-sources">Sources</button>
+    <button type="button" class="outline" id="btn-quick-friday">Friday Market</button>
+    <button type="button" class="primary small-btn" id="btn-enter-top">Explore 3D</button>
+  </nav>
+</header>
+
+<main>
+  <!-- Full-bleed Live 3D Hero Backdrop -->
+  <section class="experience" id="experience" aria-label="Interactive 3D Mapusa">
+    <div class="viewport-shell" id="viewport-shell">
+      <div class="viewport" id="viewport">
+        <canvas id="gl-canvas" aria-label="Interactive 3D reconstruction of central Mapusa, Goa"></canvas>
+
+        <!-- Hero overlay shown on initial arrival, hides smoothly when exploring -->
+        <div class="hero-overlay" id="hero-overlay">
+          <div class="hero-copy">
+            <h1 id="welcome-title">Mapusa<br><em>Alive</em></h1>
+            <p class="hero-lead">Step through the 1960 Municipal Market arches, circle Gandhi Chowk by scooter, and watch the same Bardez streets light up for Milagres Feast, Bodgeshwar Zatra, and Shigmo night.</p>
+            <div class="hero-actions">
+              <button type="button" class="primary" id="start-explore">Explore in 3D</button>
+              <button type="button" class="outline" id="start-locals">Meet the locals</button>
+            </div>
+            <p class="hero-note">Live WebGL reconstruction · 24 residents · 9 market &amp; festival modes</p>
+          </div>
+          <span class="hero-caption" id="hero-caption">Gandhi Chowk &amp; Municipal Market · Interactive 3D</span>
+        </div>
+
+        <!-- Active 3D Loading Indicator -->
+        <div class="loading-banner" id="loading-banner" role="status">
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="loading-text">Building central Mapusa…</span>
+        </div>
+
+        <!-- Scene Badge -->
+        <div class="scene-badge" id="scene-badge" hidden aria-live="polite">
+          <span class="badge-dot" aria-hidden="true"></span>
+          <span id="scene-label">Gandhi Chowk</span>
+        </div>
+
+        <!-- Time & Quick Festival HUD when inside studio -->
+        <div class="hud-top-right" id="hud-top-right" hidden>
+          <div class="clock-pill" id="clock-pill" title="Simulated Mapusa clock">
+            <span id="hud-clock">15:30</span>
+            <span class="sep">·</span>
+            <span id="hud-mode">Everyday</span>
+          </div>
+          <button type="button" class="hud-chip" id="btn-atlas-toggle" aria-pressed="false">Live map</button>
+        </div>
+
+        <!-- Interactive 2D Live Atlas Map Overlay -->
+        <div class="atlas-wrap" id="atlas-wrap" hidden>
+          <div class="atlas-head">
+            <strong>Mapusa Live Atlas</strong>
+            <button type="button" class="icon-btn" id="btn-atlas-close" aria-label="Close live map">×</button>
+          </div>
+          <canvas id="atlas-canvas" width="320" height="240" aria-label="Interactive 2D map showing Mapusa landmarks and live residents"></canvas>
+          <p class="atlas-legend">Tap any dot to follow a resident · Gold line marks the parade route</p>
+        </div>
+
+        <!-- Scooter Driving HUD -->
+        <div class="scooter-hud" id="scooter-hud" hidden>
+          <div class="scooter-speed"><strong id="scooter-kmh">0</strong><span>km/h</span></div>
+          <div class="scooter-keys">
+            <span><kbd>W</kbd>/<kbd>↑</kbd> Gas</span>
+            <span><kbd>S</kbd>/<kbd>↓</kbd> Brake</span>
+            <span><kbd>A</kbd>/<kbd>D</kbd> Steer</span>
+            <span><kbd>H</kbd> Horn</span>
+          </div>
+          <div class="scooter-mirror" id="scooter-mirror-label">Rear-view active · Market Road</div>
+        </div>
+
+        <!-- Free Walk Hint / Nearby Resident Prompt -->
+        <div class="walk-hud" id="walk-hud" hidden>
+          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Walk</span>
+          <span>Drag to look</span>
+          <span><kbd>H</kbd> Poder horn</span>
+        </div>
+
+        <!-- Greeting / Resident Tag -->
+        <button type="button" class="meet-btn" id="meet-btn" hidden>
+          <span class="meet-avatar" id="meet-avatar" aria-hidden="true">SN</span>
+          <span class="meet-copy">
+            <strong id="meet-name">Say hello</strong>
+            <small id="meet-role"></small>
+          </span>
+        </button>
+
+        <!-- Spoken Dialogue Card -->
+        <div class="dialogue-card" id="dialogue-card" hidden role="status" aria-live="polite">
+          <div class="dialogue-head">
+            <strong id="dialogue-speaker"></strong>
+            <span id="dialogue-meta"></span>
+            <button type="button" class="icon-btn" id="dialogue-close" aria-label="Close dialogue">×</button>
+          </div>
+          <p id="dialogue-text"></p>
+        </div>
+
+        <!-- WebGL Error Fallback -->
+        <div class="scene-error" id="scene-error" hidden>
+          <h2>WebGL view unavailable</h2>
+          <p id="scene-error-msg">Your browser could not initialize a 3D context. Try reloading or enabling hardware acceleration.</p>
+        </div>
+      </div>
+
+      <!-- Story Card & Float Picker directly below viewport -->
+      <div class="story-bar" id="story-bar" hidden>
+        <div class="story-copy">
+          <h2 id="story-title">Gandhi Chowk</h2>
+          <p id="story-text"></p>
+          <p class="story-hint" id="story-hint" hidden></p>
+        </div>
+        <div class="float-picker" id="float-picker" hidden>
+          <button type="button" id="float-prev" aria-label="Previous float">‹</button>
+          <span id="float-label">Float 1 of 9</span>
+          <button type="button" id="float-next" aria-label="Next float">›</button>
+        </div>
+      </div>
+
+      <!-- Scene Action Toolbar -->
+      <div class="scene-toolbar" id="scene-toolbar" hidden aria-label="Scene controls">
+        <button type="button" id="btn-share" class="outline">Share view</button>
+        <button type="button" id="btn-sound" class="quiet" aria-pressed="false">Sound off</button>
+        <button type="button" id="btn-motion" class="quiet" aria-pressed="true">Pause motion</button>
+        <button type="button" id="btn-horn" class="quiet">Horn (H)</button>
+        <button type="button" id="btn-snapshot" class="quiet">Save photo</button>
+        <button type="button" id="btn-fullscreen" class="quiet">Full screen</button>
+      </div>
+    </div>
+
+    <!-- Side Studio Control Column -->
+    <aside class="control-column" id="control-column" hidden aria-label="Explore Mapusa controls">
+      <nav class="tabs" role="tablist" aria-label="Explore Mapusa">
+        <button type="button" role="tab" id="tab-tours" aria-selected="true" data-tab="tours">Tours</button>
+        <button type="button" role="tab" id="tab-festivals" aria-selected="false" data-tab="festivals">Festivals</button>
+        <button type="button" role="tab" id="tab-places" aria-selected="false" data-tab="places">Places</button>
+        <button type="button" role="tab" id="tab-people" aria-selected="false" data-tab="people">People</button>
+      </nav>
+
+      <!-- TOURS PANEL -->
+      <section class="tab-panel" id="panel-tours" role="tabpanel" aria-labelledby="tab-tours">
+        <div class="tour-grid">
+          <button type="button" class="tour-card featured" data-tour="day" aria-pressed="false">
+            <span class="tour-tag">Guided Story</span>
+            <strong>A Day in Mapusa</strong>
+            <small>Morning poder horn, Cafe S. F. Xavier, Friday Market, Milagres &amp; sunset</small>
+          </button>
+          <button type="button" class="tour-card" data-tour="drone" aria-pressed="true">
+            <strong>Drone tour</strong>
+            <small>Sweep over the arches, chowk &amp; hill</small>
+          </button>
+          <button type="button" class="tour-card" data-tour="scooter" aria-pressed="false">
+            <strong>Scooter tour</strong>
+            <small>Glide down Market Road past SBI &amp; cafes</small>
+          </button>
+          <button type="button" class="tour-card" data-tour="walk" aria-pressed="false">
+            <strong>Walking tour</strong>
+            <small>Through the stalls to Milagres steps</small>
+          </button>
+          <button type="button" class="tour-card" data-tour="wander" aria-pressed="false">
+            <strong>Free walk</strong>
+            <small>WASD &amp; talk to nearby locals</small>
+          </button>
+          <button type="button" class="tour-card" data-tour="ride" aria-pressed="false">
+            <strong>Ride a scooter</strong>
+            <small>You steer, honk &amp; turn on headlamps</small>
+          </button>
+          <button type="button" class="tour-card" data-tour="free" aria-pressed="false">
+            <strong>Free flight</strong>
+            <small>Orbit, pan &amp; zoom anywhere</small>
+          </button>
+        </div>
+      </section>
+
+      <!-- FESTIVALS PANEL -->
+      <section class="tab-panel" id="panel-festivals" role="tabpanel" aria-labelledby="tab-festivals" hidden>
+        <div class="moment-strip">
+          <div>
+            <strong>Same Street, Different Mapusa</strong>
+            <small>Jump from a quiet afternoon to a festival night</small>
+          </div>
+          <div class="moment-btns">
+            <button type="button" id="btn-moment-day">Afternoon</button>
+            <button type="button" id="btn-moment-shigmo">Shigmo night</button>
+          </div>
+        </div>
+        <div class="festival-grid" aria-label="Festival and market modes">
+          <button type="button" data-festival="everyday" aria-pressed="true">
+            <span class="fest-swatch swatch-everyday"></span>
+            <strong>Everyday</strong>
+            <small>Weekday bazaar</small>
+          </button>
+          <button type="button" data-festival="friday" aria-pressed="false">
+            <span class="fest-swatch swatch-friday"></span>
+            <strong>Friday Market</strong>
+            <small>Sukrara Bazaar</small>
+          </button>
+          <button type="button" data-festival="milagres" aria-pressed="false">
+            <span class="fest-swatch swatch-milagres"></span>
+            <strong>Milagres Feast</strong>
+            <small>Oil &amp; candles</small>
+          </button>
+          <button type="button" data-festival="zatra" aria-pressed="false">
+            <span class="fest-swatch swatch-zatra"></span>
+            <strong>Bodgeshwar Zatra</strong>
+            <small>Fair &amp; giant wheel</small>
+          </button>
+          <button type="button" data-festival="carnival" aria-pressed="false">
+            <span class="fest-swatch swatch-carnival"></span>
+            <strong>Carnival</strong>
+            <small>King Momo floats</small>
+          </button>
+          <button type="button" data-festival="shigmo" aria-pressed="false">
+            <span class="fest-swatch swatch-shigmo"></span>
+            <strong>Shigmo</strong>
+            <small>9 spring floats</small>
+          </button>
+          <button type="button" data-festival="narkasur" aria-pressed="false">
+            <span class="fest-swatch swatch-narkasur"></span>
+            <strong>Narkasur</strong>
+            <small>7 demon effigies</small>
+          </button>
+          <button type="button" data-festival="lanterns" aria-pressed="false">
+            <span class="fest-swatch swatch-lanterns"></span>
+            <strong>Akash Kandeel</strong>
+            <small>Diwali lanterns</small>
+          </button>
+          <button type="button" data-festival="christmas" aria-pressed="false">
+            <span class="fest-swatch swatch-christmas"></span>
+            <strong>Christmas</strong>
+            <small>Church stars</small>
+          </button>
+        </div>
+      </section>
+
+      <!-- PLACES PANEL -->
+      <section class="tab-panel" id="panel-places" role="tabpanel" aria-labelledby="tab-places" hidden>
+        <div class="place-group">
+          <h3>Civic Heart</h3>
+          <div class="chip-grid">
+            <button type="button" data-place="chowk">Gandhi Chowk</button>
+            <button type="button" data-place="gate">Market Gate (1960)</button>
+            <button type="button" data-place="residency">Mapusa Residency</button>
+            <button type="button" data-place="sbi">SBI &amp; Sirsat Bldg</button>
+            <button type="button" data-place="vilena">Hotel Vilena</button>
+            <button type="button" data-place="comunidade">Comunidade Ghor</button>
+          </div>
+        </div>
+        <div class="place-group">
+          <h3>Municipal Market Lanes</h3>
+          <div class="chip-grid">
+            <button type="button" data-place="spices">Spices &amp; Chillies</button>
+            <button type="button" data-place="flowers">Flower Market</button>
+            <button type="button" data-place="chorizo">Chorizo &amp; Provisions</button>
+            <button type="button" data-place="pottery">Pottery &amp; Baskets</button>
+            <button type="button" data-place="bakery">Pascoal Bakery</button>
+            <button type="button" data-place="xavier">Cafe S. F. Xavier</button>
+          </div>
+        </div>
+        <div class="place-group">
+          <h3>Sacred &amp; Hillside</h3>
+          <div class="chip-grid">
+            <button type="button" data-place="milagres">Milagres Church</button>
+            <button type="button" data-place="votive">Oil-Lamp Shrine</button>
+            <button type="button" data-place="maruti">Maruti Temple Hill</button>
+            <button type="button" data-place="shivaji">Shivaji Statue</button>
+          </div>
+        </div>
+        <div class="place-group">
+          <h3>Transit &amp; Fairground</h3>
+          <div class="chip-grid">
+            <button type="button" data-place="ktc">KTC Bus Stand</button>
+            <button type="button" data-place="pilots">Taxi &amp; Pilot Stand</button>
+            <button type="button" data-place="satyaheera">Satyaheera Corner</button>
+            <button type="button" data-place="maidan">Bodgeshwar Maidan</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PEOPLE PANEL -->
+      <section class="tab-panel" id="panel-people" role="tabpanel" aria-labelledby="tab-people" hidden>
+        <div class="people-head">
+          <div>
+            <strong>24 Mapusa locals</strong>
+            <small id="people-memory-status">Memories stay on this device</small>
+          </div>
+          <button type="button" class="quiet mini-btn" id="btn-reset-memories">Reset</button>
+        </div>
+        <div class="resident-list" id="resident-list"></div>
+      </section>
+
+      <!-- Weather & Settings Accordion -->
+      <details class="settings-box" open>
+        <summary>Weather &amp; settings</summary>
+        <div class="settings-body">
+          <label class="range-row">
+            <span>Time of day <output id="hour-output" for="hour-slider">15:30</output></span>
+            <input type="range" id="hour-slider" min="0" max="24" step="0.05" value="15.5">
+          </label>
+          <div class="toggle-row">
+            <button type="button" id="btn-rain" class="outline" aria-pressed="false">Monsoon rain</button>
+            <button type="button" id="btn-road-close" class="outline" aria-pressed="false">Close road</button>
+          </div>
+          <label class="select-row">
+            <span>Market arch paint</span>
+            <select id="select-paint">
+              <option value="laterite">Laterite terracotta</option>
+              <option value="ochre">Vintage Bardez ochre</option>
+              <option value="cream">Lime ivory &amp; teal</option>
+            </select>
+          </label>
+          <label class="select-row">
+            <span>Display quality</span>
+            <select id="select-quality">
+              <option value="0">Mobile Lite</option>
+              <option value="1">Balanced</option>
+              <option value="2" selected>High</option>
+              <option value="3">Ultra</option>
+            </select>
+          </label>
+          <label class="range-row">
+            <span>Street traffic <output id="traffic-output" for="traffic-slider">100%</output></span>
+            <input type="range" id="traffic-slider" min="0" max="100" step="10" value="100">
+          </label>
+          <label class="range-row">
+            <span>Festival &amp; music volume</span>
+            <input type="range" id="music-slider" min="0" max="1" step="0.02" value="0.72">
+          </label>
+          <label class="range-row">
+            <span>Street ambience</span>
+            <input type="range" id="ambience-slider" min="0" max="1" step="0.02" value="0.50">
+          </label>
+        </div>
+      </details>
+    </aside>
+  </section>
+
+  <!-- Editorial Discovery Sections Below the Fold -->
+  <section class="discover-band" id="discover-band">
+    <div class="discover-copy">
+      <h2>Same Street, Different Mapusa</h2>
+      <p>Stand at Gandhi Chowk beside the 1960 Municipal Market arches. Switch in one click from a quiet weekday afternoon to the Friday Market bazaar, Milagres Feast candlelight, Bodgeshwar Zatra’s giant wheel, or Shigmo night floats rolling past Cafe S. F. Xavier.</p>
+      <div class="discover-actions">
+        <button type="button" class="primary" data-jump-festival="friday">Open Friday Market</button>
+        <button type="button" class="outline" data-jump-festival="zatra">Visit Bodgeshwar Zatra</button>
+        <button type="button" class="outline" data-jump-festival="shigmo">See Shigmo night</button>
+      </div>
+    </div>
+    <div class="highlights-grid">
+      <button type="button" class="highlight-card" data-jump-place="gate">
+        <span class="hl-kicker">Est. 1960</span>
+        <strong>Municipal Market</strong>
+        <small>5 covered blocks: spices, flowers, chorizo, pottery &amp; produce</small>
+      </button>
+      <button type="button" class="highlight-card" data-jump-place="milagres">
+        <span class="hl-kicker">Est. 1594</span>
+        <strong>Milagres Church</strong>
+        <small>St. Jerome’s whitewashed Baroque façade &amp; shared oil shrine</small>
+      </button>
+      <button type="button" class="highlight-card" data-jump-place="maruti">
+        <span class="hl-kicker">Est. 1840s</span>
+        <strong>Maruti Temple Hill</strong>
+        <small>Saffron-flagged hilltop shrine &amp; Shivaji Maharaj statue</small>
+      </button>
+      <button type="button" class="highlight-card" data-jump-place="ktc">
+        <span class="hl-kicker">Bardez Hub</span>
+        <strong>KTC &amp; Pilot Stand</strong>
+        <small>Kadamba buses, yellow-black taxis &amp; motorcycle pilots</small>
+      </button>
+    </div>
+  </section>
+
+  <section class="locals-band" id="locals-band" aria-labelledby="locals-band-title">
+    <div class="locals-head">
+      <h2 id="locals-band-title">Meet the locals</h2>
+      <p>24 fictional Mapusa residents walk the lanes, run stalls, shelter under umbrellas in the monsoon, and remember your visits on this device.</p>
+    </div>
+    <div class="locals-preview-grid" id="locals-preview-grid"></div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <span>Mapusa Alive · Interactive 3D reconstruction of central Mapusa (Mapsa), Bardez, Goa</span>
+  <span>Built with Three.js r161 · Festival sculptures &amp; audio adapted from <a href="https://github.com/ameyheg/Margao360" target="_blank" rel="noopener">Margao360</a></span>
+</footer>
+
+<dialog id="sources-dialog" class="dialog" aria-labelledby="sources-title">
+  <div class="dialog-head">
+    <h2 id="sources-title">Sources, reuse &amp; reconstruction</h2>
+    <button type="button" class="icon-btn" id="sources-close" aria-label="Close sources">×</button>
+  </div>
+  <p><strong>Mapusa Alive</strong> is an original interactive 3D reconstruction of Mapusa’s commercial and cultural core: Gandhi Chowk, the 1960 Municipal Market (5 covered blocks), Market Road cafes (Cafe S. F. Xavier, Cafe Sai Sadanand, Cafe Corner, Pascoal Bakery, Golden Oven, Simonia &amp; Monalisa Stores), Mapusa Residency, SBI / Sirsat Building, Comunidade Ghor, St. Jerome’s / Our Lady of Milagres Church, Maruti Temple &amp; Shivaji Statue, and the KTC Bus &amp; Taxi Stand.</p>
+  <p>Layout proportions, stall mixes, interiors, residents, and the Bodgeshwar Zatra fairground corner are stylized reconstructions informed by local history and festival routes (including the Mapusa Carnival and Shigmo parades passing Market Road and Gandhi Chowk). Exact building coordinates are illustrative because live map-API queries were offline during generation.</p>
+  <ul>
+    <li><strong>3D Engine</strong>: Three.js r161 &amp; OrbitControls (MIT License), vendored from <code>ameyheg/Margao360</code>.</li>
+    <li><strong>People, Faces &amp; Outfits</strong>: Full <code>createArt</code> articulated resident rig, CC0 MakeHuman HM08 face mesh, hairstyles, eyewear, 24+ wardrobes, monsoon umbrellas, and Romtamel dhol percussionists ported directly from <code>ameyheg/Margao360</code>.</li>
+    <li><strong>Vehicles</strong>: Sculpted crossovers, sedans, hatchbacks, City/Retro/Roadster two-wheelers with helmeted riders, black-and-yellow auto-rickshaws, and buses with seated drivers &amp; passengers ported from <code>ameyheg/Margao360</code> (localized with Mapusa <code>GA03</code> plates and Bardez route boards).</li>
+    <li><strong>Foliage</strong>: Wind-animated instanced branching rain trees and curved-leaflet coconut palms ported from <code>ameyheg/Margao360</code>.</li>
+    <li><strong>Festival Sculptures &amp; Float Sets</strong>: Smooth-blended SDF meshes (<code>carnival</code>, <code>gods</code>, <code>shigmo</code>, <code>narkasur</code>, <code>sea</code>, <code>sets</code>) reused from <code>ameyheg/Margao360</code>, base64-packed as <code>.txt</code> for reliable offline &amp; sandbox loading.</li>
+    <li><strong>Audio Loops</strong>: Festival music, drum recordings, crowd, bell, and rain loops reused from <code>ameyheg/Margao360</code> (packed as base64 <code>.txt</code>), paired with a Web Audio synthesized <em>poder</em> bicycle horn.</li>
+  </ul>
+</dialog>
+
+<p class="toast" id="toast" role="status" hidden></p>
+
+<script src="stories.js"></script>
+<script src="residents.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
